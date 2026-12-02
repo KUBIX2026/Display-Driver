@@ -1,0 +1,20 @@
+flowchart LR
+    RX["Receptor SPI<br/>spi_receiver.v"]:::ok
+    DEC["Decodificador de órdenes<br/>spi_decoder.v"]:::ok
+    REG["Registros shadow<br/>fondo · 16 sprites · 64 celdas de texto<br/>(scene_compositor.v)"]:::mem
+    EST["Estado del sistema<br/>init_done · error_flag<br/>(señales internas)"]:::mem
+    ROM[("Memorias fijas en EBR<br/>fondos · sprites · fuente")]:::mem
+    META["Tabla de tamaños de sprites<br/>(en LUTs)"]:::mem
+    COMP["Compositor<br/>scene_compositor.v<br/>fondo → texto → sprites"]:::ok
+    FB[("Framebuffer A / B<br/>2 × (2048 + 2048) × 16 bits<br/>8 EBR")]:::mem
+    SCAN["Barrido HUB75 + PWM<br/>scan_counter.v · panel_pwm.v · delay_unit.v"]:::ok
+    PAN["Panel"]:::pan
+    RX --> DEC --> REG --> COMP
+    DEC -.->|errores| EST
+    COMP -.->|init_done| EST
+    ROM --> COMP
+    META --> COMP
+    COMP --> FB --> SCAN --> PAN
+    classDef ok fill:#4CAF50,stroke:#2e7d32,color:#fff;
+    classDef mem fill:#FFF3B0,stroke:#b59b00,color:#000;
+    classDef pan fill:#ECECFF,stroke:#9370DB,color:#000;

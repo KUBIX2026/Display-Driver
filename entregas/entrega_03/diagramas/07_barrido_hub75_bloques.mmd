@@ -1,0 +1,18 @@
+flowchart LR
+    CNT["scan_counters<br/>col 0..63 · scan_row 0..31 · pwm_level 0..31<br/>addr_out · frame_start"]:::ok
+    FBR[("Framebuffer frontal<br/>lectura síncrona (EBR)<br/>mitad superior e inferior a la vez")]:::mem
+    PIPE["Registros de 1 ciclo<br/>col_d · addr_d · pwm_d"]:::ok
+    PWM["panel_pwm<br/>canal = 1 si valor5 > pwm_d"]:::ok
+    DLY["delay_unit<br/>latch · oe · clk_out = ~clk"]:::ok
+    PAN["Panel HUB75<br/>R0G0B0 R1G1B1 · A..E · CLK LAT OE"]:::pan
+    CNT -->|"col, scan_row"| FBR
+    CNT --> PIPE
+    FBR -->|"pix_top, pix_bottom"| PWM
+    PIPE --> PWM
+    PIPE --> DLY
+    PWM -->|"r0 g0 b0 r1 g1 b1"| PAN
+    DLY --> PAN
+    PIPE -->|"addr"| PAN
+    classDef ok fill:#4CAF50,stroke:#2e7d32,color:#fff;
+    classDef mem fill:#FFF3B0,stroke:#b59b00,color:#000;
+    classDef pan fill:#ECECFF,stroke:#9370DB,color:#000;

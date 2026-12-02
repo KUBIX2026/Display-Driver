@@ -1,0 +1,8 @@
+flowchart TD
+    R(["Inicio / reset"]) --> E1["ESPERA<br/>no hay trama en curso"]
+    E1 -->|"cs baja"| RC["RECIBE<br/>cuenta los bits que llegan"]
+    RC -->|"cs sube con 40 bits"| DC["DECODIFICA<br/>revisa la orden"]
+    RC -->|"cs sube con menos o más de 40 bits"| ER
+    DC -->|"orden válida: escribe el registro"| E1
+    DC -->|"orden o dato inválido"| ER["ERROR<br/>error_flag = 1 (queda hasta el reset)"]
+    ER -->|"se ignora la trama"| E1

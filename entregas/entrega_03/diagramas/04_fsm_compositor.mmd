@@ -1,0 +1,20 @@
+flowchart LR
+    R(["Inicio / reset"]) --> F
+    L["LIBRE<br/>ST_IDLE<br/>espera un COMMIT"]
+    F["FONDO<br/>ST_BG<br/>copia 4096 px"]
+    T["TEXTO<br/>ST_TEXT<br/>recorre 4096 px"]
+    S["SLOT<br/>ST_SLOT<br/>slot 15 → 0"]
+    M["META<br/>ST_META<br/>lee tamaño y base"]
+    P["SPRITE<br/>ST_SPR<br/>dibuja los píxeles"]
+    W["ESPERA<br/>ST_WAIT<br/>espera inicio de cuadro"]
+    L -->|COMMIT| F
+    F -->|"fondo copiado"| T
+    T -->|"texto dibujado"| S
+    S -->|"slot visible"| M
+    S -->|"slot oculto: siguiente slot"| S
+    M -->|"tamaño leído"| P
+    P -->|"sprite listo: siguiente slot"| S
+    S -->|"último slot (0)"| W
+    P -->|"último slot (0)"| W
+    W -->|"inicio de cuadro: intercambia buffers"| L
+    W -->|"inicio de cuadro y COMMIT pendiente"| F

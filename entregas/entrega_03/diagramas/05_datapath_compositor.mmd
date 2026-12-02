@@ -1,0 +1,16 @@
+flowchart TD
+    A(["COMMIT recibido"]) --> B["1. Copiar el fondo<br/>al buffer trasero"]
+    B --> C["2. Dibujar el texto: celdas 8×8<br/>si el bit de la fuente vale 1,<br/>escribir el color de la celda"]
+    C --> D["3. Tomar el siguiente sprite visible<br/>(del slot 15 al 0)"]
+    D --> E["4. Tomar el siguiente píxel del sprite<br/>posición en pantalla = X+i, Y+j"]
+    E --> F{"¿Está dentro<br/>de la pantalla?"}
+    F -->|no| K
+    F -->|sí| G["Leer el color del sprite"]
+    G --> H{"¿Es 0x0843<br/>(#0F081F)?"}
+    H -->|"sí, transparente"| K
+    H -->|no| I["Escribir el color<br/>en el buffer trasero"]
+    I --> K{"¿Quedan píxeles<br/>en este sprite?"}
+    K -->|sí| E
+    K -->|no| L{"¿Quedan sprites?"}
+    L -->|sí| D
+    L -->|no| M(["Listo: pedir intercambio<br/>de buffers"])

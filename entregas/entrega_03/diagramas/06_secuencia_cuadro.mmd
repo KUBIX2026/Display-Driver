@@ -1,0 +1,10 @@
+flowchart TD
+    subgraph A["Mientras tanto, el panel sigue mostrando el cuadro anterior"]
+        S1["1. El juego manda SET_BG, SET_TEXT y SET_SPRITE<br/>(solo se guardan en los registros shadow)"]
+        S2["2. El juego manda COMMIT<br/>(la escena está lista)"]
+        S3["3. El compositor arma la escena en el buffer trasero<br/>fondo → texto → sprites 15…0"]
+        S1 --> S2 --> S3
+    end
+    S4["4. Llega el inicio del cuadro:<br/>se intercambian los buffers"]
+    S5["5. El panel muestra la escena nueva<br/>(el buffer que era trasero)"]
+    S3 --> S4 --> S5

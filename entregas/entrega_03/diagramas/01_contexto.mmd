@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph D["FPGA Display: ECP5-25K · clk 25 MHz"]
+        ROM[("ROM .hex<br/>fondos, sprites y fuente")]
+        DD["Display Driver (PPU)"]
+        ROM -->|lee píxeles| DD
+    end
+    subgraph G["Lógica del juego"]
+        L1["Implementado y probado:<br/>ESP32 con firmware Arduino"]
+        L2["Objetivo final:<br/>SoC femtoRV32 + firmware C"]
+    end
+    L1 -->|"SPI modo 0 · CS, SCK, MOSI<br/>tramas de 40 bits (solo entrada)"| DD
+    L2 -.->|"misma interfaz SPI"| DD
+    DD -->|"R0 G0 B0 R1 G1 B1 · CLK, LAT, OE, A..E"| P["Panel HUB75E 64×64<br/>escaneo 1/32"]

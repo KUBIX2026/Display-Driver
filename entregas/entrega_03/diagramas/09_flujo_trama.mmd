@@ -1,0 +1,15 @@
+flowchart TD
+    A(["cs baja"]) --> B["Se limpian el registro de desplazamiento<br/>y el contador de bits"]
+    B --> C["En cada flanco de subida de sck<br/>entra un bit de mosi"]
+    C --> D{"¿cs subió?"}
+    D -->|no| C
+    D -->|sí| E{"¿Llegaron<br/>exactamente 40 bits?"}
+    E -->|no| X["frame_error: se marca error<br/>y la trama se ignora"]
+    E -->|sí| F["El decodificador separa<br/>la orden y los 4 datos"]
+    F --> G{"¿Orden 01 a 06<br/>y datos válidos?"}
+    G -->|no| X
+    G -->|sí| H{"¿Qué orden?"}
+    H -->|"01 · 04"| J["Escribe u oculta el sprite del slot"]
+    H -->|"02"| K["Guarda el fondo elegido"]
+    H -->|"05 · 06"| L["Escribe u oculta la celda de texto"]
+    H -->|"03"| M["COMMIT: toma una foto (snapshot)<br/>de los registros y empieza a componer"]

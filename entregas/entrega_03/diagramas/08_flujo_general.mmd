@@ -1,0 +1,16 @@
+flowchart TD
+    A(["Inicio / reset"]) --> B["Se compone el fondo 0<br/>en el buffer trasero"]
+    B --> C["Primer intercambio de buffers:<br/>init_done = 1 y la imagen se enciende"]
+    C --> D["Espera una trama SPI"]
+    D --> E{"¿Trama válida<br/>(40 bits, orden y datos correctos)?"}
+    E -->|no| F["Marca error (queda hasta el reset)<br/>y la ignora"]
+    F --> D
+    E -->|sí| G{"¿Qué orden es?"}
+    G -->|"SET_BG, SET_SPRITE, HIDE_SPRITE,<br/>SET_TEXT_CELL, HIDE_TEXT_CELL"| H["Guarda el dato en los<br/>registros shadow"]
+    H --> D
+    G -->|COMMIT| I["Toma una foto de los registros<br/>(o queda pendiente si ya está componiendo)"]
+    I --> J["Compone: fondo → texto → sprites 15…0<br/>en el buffer trasero"]
+    J --> K["Espera el inicio del cuadro"]
+    K --> L["Intercambia buffers:<br/>el panel muestra la escena nueva"]
+    L --> D
+    N["El barrido del panel nunca se detiene:<br/>siempre lee el buffer frontal ya terminado"]

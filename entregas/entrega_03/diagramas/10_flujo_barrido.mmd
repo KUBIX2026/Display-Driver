@@ -1,0 +1,13 @@
+flowchart TD
+    A(["Inicio del cuadro<br/>nivel PWM = 0 · fila = 0"]) --> B["Lee la fila del framebuffer frontal<br/>(mitad superior e inferior a la vez)"]
+    B --> C["Columnas 0 a 63:<br/>cada canal se enciende si valor5 > nivel PWM<br/>y se emite 1 pulso de clk_out por columna"]
+    C --> D["Última columna: latch = 1<br/>y oe = 1 (apagado)"]
+    D --> E["addr pasa a la fila recién cargada<br/>y oe = 0 (enciende)"]
+    E --> F{"¿Fila 31?"}
+    F -->|no| G["Fila siguiente"]
+    G --> B
+    F -->|sí| H{"¿Nivel PWM 31?"}
+    H -->|no| I["Fila 0 y nivel PWM + 1"]
+    I --> B
+    H -->|sí| J["frame_start: aquí se pueden<br/>intercambiar los buffers"]
+    J --> A
