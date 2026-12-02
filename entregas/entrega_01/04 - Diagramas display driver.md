@@ -1,5 +1,7 @@
 # Diagramas y arquitectura del Display Driver - Versión 2
 
+> **Versión inicial (entrega 01).** Este documento corresponde al diseño previo a la implementación. La versión final, que coincide con el código y con los diagramas finales, está en la [entrega 03](../entrega_03/README.md).
+
 Consola NoNIENTENDO 
 ## 1. Contexto del sistema
 
@@ -58,3 +60,4 @@ Es la parte central del diseño. Primero copia el fondo. Luego dibuja los sprite
 | **Coordenadas con signo y recorte por hardware** | Rechazar sprites que no caben | Permite entrar y salir de la pantalla de forma suave y sin lógica en el juego |
 | **Un solo `COMMIT` pendiente** | Lista de frames esperando | Si el juego va más rápido que el display, solo importa la escena más reciente; no hay que gestionar una cola |
 | **Sin estados de hardware Menú/Juego en el PPU** | FSM con `CMD_CHANGE_STATE` | El menú es el fondo 0. Menos estados y la misma funcionalidad: se cambia de pantalla con `SET_BG` + `COMMIT` |
+
