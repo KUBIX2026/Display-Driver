@@ -1,5 +1,7 @@
 # Especificación del Display Driver (PPU)
 
+> **Versión inicial (entrega 01).** Este documento corresponde al diseño previo a la implementación. La versión final, que coincide con el código y con los diagramas finales, está en la [entrega 03](../entrega_03/README.md).
+
 Consola NoNIENTENDO 
 
 Este documento define **qué hace** el Display Driver, **cómo se le habla** y **cómo se decide que algo está bien**. Los diagramas están en [`04 - Diagramas display driver.md`](04%20-%20Diagramas%20display%20driver.md).
@@ -136,6 +138,6 @@ Ambos casos superan el mínimo de 60 Hz fijado como criterio.
 
 ## 9. Relación con lo ya implementado
 
-El diseño anterior (entrega 01) escribía **un píxel por trama** con color de 24 bits. Esa parte se **adapta**: la trama deja de llevar color (salvo `SET_BG_COLOR`, útil para reutilizar la prueba de colores con la ESP32), la memoria pasa de 24 a 16 bits por píxel y se añaden la tabla de sprites(indica la resolución de cada sprite), las ROM, el compositor y el doble buffer. Los bloques de salida al panel (`scan_counters`, `delay_unit`, `panel_pwm`) y el receptor SPI se reutilizan. El estado de cada bloque está en el diagrama de bloques y en [`06_seguimiento_y_correcciones.md`](06_seguimiento_y_correcciones.md).
+El diseño anterior (entrega 01) escribía **un píxel por trama** con color de 24 bits. Esa parte se **adapta**: la trama deja de llevar color (salvo `SET_BG_COLOR`, útil para reutilizar la prueba de colores con la ESP32), la memoria pasa de 24 a 16 bits por píxel y se añaden la tabla de sprites(indica la resolución de cada sprite), las ROM, el compositor y el doble buffer. Los bloques de salida al panel (`scan_counters`, `delay_unit`, `panel_pwm`) y el receptor SPI se reutilizan. El estado de cada bloque está en el diagrama de bloques y en [`06%20-%20Seguimiento%20del%20Display%20Driver.md`](06%20-%20Seguimiento%20del%20Display%20Driver.md).
 
 Cambio respecto al diagrama de flujo anterior: ya no hay un estado de hardware "Menú" y otro "Juego" con `CMD_CHANGE_STATE`. El menú es simplemente el fondo 0, y el juego cambia de fondo con `SET_BG` + `COMMIT`.
