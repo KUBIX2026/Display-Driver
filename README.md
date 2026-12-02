@@ -22,7 +22,7 @@ El proyecto utiliza una FPGA Lattice ECP5-25K, implementada en la plataforma Col
     │   ├── entrega_02/
     │   │   ├── codigos_verilog_sim/
     │   │   └── firmware/
-    │   └── entrega_03/              ← entrega final
+    │   └── entrega_03/              ← entrega actual
     │       ├── documentos 00 a 06
     │       ├── diagramas/
     │       ├── codigos_verilog_sim/
@@ -79,7 +79,7 @@ Documentos principales:
 
 Esta carpeta reúne avances posteriores del código RTL y del firmware de pruebas. Permitió dar continuidad a la arquitectura definida en la primera entrega y avanzar hacia su implementación y verificación.
 
-### Entrega 03 — Implementación final
+### Entrega 03 — Implementación final 1 sola pantalla
 
 **[Consultar README de la entrega 03](entregas/entrega_03/README.md)**
 
