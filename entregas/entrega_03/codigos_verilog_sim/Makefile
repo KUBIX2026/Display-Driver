@@ -53,6 +53,23 @@ $(BUILD)/check_ref: $(BUILD)/run_spec_rules tools/ref_model.py
 sim: $(addprefix $(BUILD)/run_,$(TESTS)) $(BUILD)/check_ref
 	@echo "== Todas las simulaciones pasaron =="
 
+# ---------------- GTKWave: señales SPI ----------------
+
+GTKWAVE ?= gtkwave
+
+.PHONY: wave_spi_receiver view_spi_receiver
+
+# Compilar y ejecutar el testbench del receptor SPI generando el VCD
+wave_spi_receiver: | $(BUILD)
+	$(IVERILOG) -g2012 -s tb_spi_receiver \
+		-o $(BUILD)/tb_spi_receiver.vvp \
+		$(RTL) spi_receiver_TB.v
+	$(VVP) $(BUILD)/tb_spi_receiver.vvp
+
+# Abrir las señales en GTKWave
+view_spi_receiver: wave_spi_receiver
+	$(GTKWAVE) $(BUILD)/spi_receiver.vcd
+
 # ---------------- sintesis / place&route / bitstream ----------------
 $(BUILD)/$(TOP).json: $(RTL) assets/sprites.hex | $(BUILD)
 	$(YOSYS) -q -l $(BUILD)/yosys.log -p "read_verilog -sv $(RTL); synth_ecp5 -top $(TOP) -json $@"
