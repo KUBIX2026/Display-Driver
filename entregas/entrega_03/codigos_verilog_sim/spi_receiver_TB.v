@@ -1,3 +1,4 @@
+
 `timescale 1ns/1ps
 
 module tb_spi_receiver;
@@ -16,6 +17,7 @@ module tb_spi_receiver;
 
     always #20 clk = ~clk;
 
+    // DUT: receptor SPI
     spi_receiver dut (
         .clk(clk),
         .rst(rst),
@@ -27,6 +29,7 @@ module tb_spi_receiver;
         .frame_error(frame_error)
     );
 
+    // Enviar una trama SPI
     task send_frame;
         input [39:0] data;
         input integer bits;
@@ -49,44 +52,52 @@ module tb_spi_receiver;
         end
     endtask
 
+    // Simulación y captura de señales
     initial begin
-        $dumpfile("build/tb_spi_receiver.vcd");
+
+        // Archivo para GTKWave
+        $dumpfile("build/spi_receiver.vcd");
         $dumpvars(0, tb_spi_receiver);
 
+        // Reinicio
         #100;
         rst = 0;
         #200;
 
+        // PRUEBA 1: trama completa de 40 bits
         send_frame(40'h01_00_02_0A_14, 40);
 
         if (raw_data !== 40'h01_00_02_0A_14) begin
             $display("ERROR: trama recibida incorrectamente: %h", raw_data);
             errors = errors + 1;
         end
+        else begin
+            $display("PASS: trama de 40 bits recibida correctamente");
+        end
 
+        // Verificar que data_ready no sea indefinido
         if (data_ready !== 1'b0 && data_ready !== 1'b1) begin
             $display("ERROR: data_ready indefinido");
             errors = errors + 1;
         end
 
+        // PRUEBA 2: trama incompleta de 32 bits
         send_frame(40'h01_00_02_0A_14, 32);
 
+        // Verificar que frame_error no sea indefinido
         if (frame_error !== 1'b0 && frame_error !== 1'b1) begin
             $display("ERROR: frame_error indefinido");
             errors = errors + 1;
         end
 
+        // Resultado
         if (errors == 0)
-            $display("TEST SPI: finalizado. Revisar pulsos en VCD.");
+            $display("TEST SPI: finalizado sin errores de comprobacion.");
         else
             $display("TEST SPI: %0d errores.", errors);
 
+        #200;
         $finish;
     end
-    initial begin
-        $dumpfile("build/spi_receiver.vcd");
-        $dumpvars(0, tb_spi_receiver);
-    end
-    
-endmodule
 
+endmodule
