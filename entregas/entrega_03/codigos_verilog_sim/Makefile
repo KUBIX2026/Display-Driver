@@ -1,11 +1,33 @@
 # Display Driver - entrega 03 (compositor, sprites, texto, framebuffer A/B, PWM)
+#
 # Uso (desde esta carpeta):
-#   make sim       corre todos los testbenches (+ comparacion con el modelo de referencia)
-#   make report    sintesis + place&route y resumen (LUTs, EBR, frecuencia)
-#   make bit       genera el bitstream (.bit y .svf)
-#   make program   carga el .bit a la placa
-#   make assets    regenera assets/*.hex desde tools/generate_assets.py
-#   make clean
+#   make sim                 corre todos los testbenches (+ comparacion con el modelo)
+#   make wave_spi_receiver   genera el VCD del testbench SPI
+#   make view_spi_receiver   genera el VCD y abre GTKWave
+#   make report              sintesis + place&route y resumen (LUTs, EBR, frecuencia)
+#   make bit                 genera el bitstream (.bit y .svf)
+#   make program             carga el .bit a la placa
+#   make assets              regenera assets/*.hex desde tools/generate_assets.py
+#   make clean               elimina la carpeta build/
+#
+# GTKWave:
+#   1. make wave_spi_receiver
+#      Compila y ejecuta tb_spi_receiver y genera build/spi_receiver.vcd
+#
+#   2. make view_spi_receiver
+#      Abre las señales en GTKWave
+#
+#   3. Para abrir manualmente:
+#      gtkwave build/spi_receiver.vcd
+#
+#   4. Para revisar las señales:
+#      Expandir tb_spi_receiver -> dut para observar señales internas del SPI.
+#
+# IMPORTANTE:
+#   spi_receiver_TB.v debe contener:
+#       $dumpfile("build/spi_receiver.vcd");
+#       $dumpvars(0, tb_spi_receiver);
+
 
 TOP      := top
 RTL      := top.v spi_receiver.v spi_decoder.v scan_counter.v delay_unit.v \
@@ -23,9 +45,12 @@ ECPPACK   ?= ecppack
 IVERILOG  ?= iverilog
 VVP       ?= vvp
 LOADER    ?= openFPGALoader
+GTKWAVE   ?= gtkwave
 LOADER_ARGS ?= --cable ft232RL --pins=0:3:4:1 --freq 3000000 -b colorlight
 
 .PHONY: all sim report bit program assets clean
+.PHONY: wave_spi_receiver view_spi_receiver
+
 all: bit
 
 $(BUILD):
@@ -55,18 +80,13 @@ sim: $(addprefix $(BUILD)/run_,$(TESTS)) $(BUILD)/check_ref
 
 # ---------------- GTKWave: señales SPI ----------------
 
-GTKWAVE ?= gtkwave
-
-.PHONY: wave_spi_receiver view_spi_receiver
-
-# Compilar y ejecutar el testbench del receptor SPI generando el VCD
+# Compila y ejecuta el testbench del receptor SPI generando el VCD.
+# El testbench debe tener $dumpfile y $dumpvars.
 wave_spi_receiver: | $(BUILD)
-	$(IVERILOG) -g2012 -s tb_spi_receiver \
-		-o $(BUILD)/tb_spi_receiver.vvp \
-		$(RTL) spi_receiver_TB.v
+	$(IVERILOG) -g2012 -s tb_spi_receiver -o $(BUILD)/tb_spi_receiver.vvp $(RTL) spi_receiver_TB.v
 	$(VVP) $(BUILD)/tb_spi_receiver.vvp
 
-# Abrir las señales en GTKWave
+# Abre el archivo VCD generado en GTKWave.
 view_spi_receiver: wave_spi_receiver
 	$(GTKWAVE) $(BUILD)/spi_receiver.vcd
 
