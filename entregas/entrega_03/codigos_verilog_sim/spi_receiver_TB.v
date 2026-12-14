@@ -83,5 +83,10 @@ module tb_spi_receiver;
 
         $finish;
     end
-
+    initial begin
+        $dumpfile("build/spi_receiver.vcd");
+        $dumpvars(0, tb_spi_receiver);
+    end
+    
 endmodule
+
